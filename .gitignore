@@ -1,0 +1,41 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+build/
+dist/
+*.egg-info/
+
+.env
+
+data/database/*.db
+data/processed/*.pkl
+data/benchmarks/pipeline_cache.json
+*.db
+*.sqlite
+
+# data/ is only partly ignored. The app needs the corpus, the built index and the
+# ONNX model at runtime, so data/corpus, data/chroma_db, data/models,
+# data/regulatory, data/policies and data/benchmarks stay tracked. The SQLite
+# audit trail and the pickled model are regenerated locally, so they stay ignored.
+
+node_modules/
+.vite/
+.next/
+
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+.venv312/
+constraints.txt
+freeze.txt
+.pytest_cache/
+.trae/

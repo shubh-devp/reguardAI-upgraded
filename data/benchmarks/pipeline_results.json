@@ -1,0 +1,162 @@
+{
+  "precision": 0.8571,
+  "recall": 0.6667,
+  "f1": 0.75,
+  "accuracy": 0.7895,
+  "confusion_matrix": {
+    "tp": 6,
+    "fp": 1,
+    "fn": 3,
+    "tn": 9
+  },
+  "outcomes": {
+    "abstain": 5,
+    "negative": 12,
+    "positive": 7
+  },
+  "answered": 19,
+  "abstain_rate": 0.2083,
+  "strict_accuracy": 0.625,
+  "intervals": {
+    "precision": {
+      "lower": 0.4869,
+      "upper": 0.9743
+    },
+    "recall": {
+      "lower": 0.3542,
+      "upper": 0.8794
+    },
+    "strict_accuracy": {
+      "lower": 0.4271,
+      "upper": 0.7884
+    }
+  },
+  "failures": {
+    "verifier_rejected": 3,
+    "red_team_missed": 3
+  },
+  "retrieval_gold": {
+    "current_top4": {
+      "window": 4,
+      "clauses": 12,
+      "share": 0.5
+    },
+    "legacy_top3": {
+      "window": 3,
+      "clauses": 0,
+      "share": null
+    }
+  },
+  "per_split": {
+    "dev": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accuracy": 0.3333,
+      "confusion_matrix": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 1,
+        "tn": 1
+      },
+      "outcomes": {
+        "negative": 2,
+        "abstain": 2,
+        "positive": 1
+      },
+      "answered": 3,
+      "abstain_rate": 0.4,
+      "strict_accuracy": 0.2,
+      "intervals": {
+        "precision": {
+          "lower": 0.0,
+          "upper": 0.7935
+        },
+        "recall": {
+          "lower": 0.0,
+          "upper": 0.7935
+        },
+        "strict_accuracy": {
+          "lower": 0.0362,
+          "upper": 0.6245
+        }
+      }
+    },
+    "test": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6667,
+      "accuracy": 0.6667,
+      "confusion_matrix": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 1,
+        "tn": 1
+      },
+      "outcomes": {
+        "negative": 2,
+        "positive": 1
+      },
+      "answered": 3,
+      "abstain_rate": 0.0,
+      "strict_accuracy": 0.6667,
+      "intervals": {
+        "precision": {
+          "lower": 0.2065,
+          "upper": 1.0
+        },
+        "recall": {
+          "lower": 0.0945,
+          "upper": 0.9055
+        },
+        "strict_accuracy": {
+          "lower": 0.2077,
+          "upper": 0.9385
+        }
+      }
+    },
+    "train": {
+      "precision": 1.0,
+      "recall": 0.8333,
+      "f1": 0.9091,
+      "accuracy": 0.9231,
+      "confusion_matrix": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 1,
+        "tn": 7
+      },
+      "outcomes": {
+        "abstain": 3,
+        "negative": 8,
+        "positive": 5
+      },
+      "answered": 13,
+      "abstain_rate": 0.1875,
+      "strict_accuracy": 0.75,
+      "intervals": {
+        "precision": {
+          "lower": 0.5655,
+          "upper": 1.0
+        },
+        "recall": {
+          "lower": 0.4365,
+          "upper": 0.9699
+        },
+        "strict_accuracy": {
+          "lower": 0.505,
+          "upper": 0.8982
+        }
+      }
+    }
+  },
+  "meta": {
+    "model": "gemini-3.5-flash-lite",
+    "run_date": "2026-12-19T18:54:43",
+    "total_llm_calls": 120,
+    "clauses": 24,
+    "eval_schema": 2,
+    "pipeline_fingerprint": "8261a0201749b86417ce45caca3632e3d4f7418232d4206741764784f11658df"
+  },
+  "caveat": "The retrieval benchmark queries with clause text only; the pipeline queries with clause text plus the attack scenario. retrieval_gold_in_top4 measures the current four-candidate window; legacy rows kept retrieval_gold_in_top3 from the earlier three-candidate window and are reported apart, never merged."
+}

@@ -1,0 +1,41 @@
+# Runtime dependencies only. Everything listed here is imported somewhere under
+# src/ or tests/; anything that was carried "just in case" has been removed.
+
+# Embeddings run on ONNX Runtime, not PyTorch.
+#
+# torch, transformers and sentence-transformers together pulled in the whole CUDA
+# wheel stack and cost roughly 250 MB of resident memory just to import, which is
+# what pushed the Render deploy over its 512 MB limit. The embedding model is
+# all-MiniLM-L6-v2 in both cases; ChromaDB ships an ONNX build of it that needs
+# onnxruntime instead.
+onnxruntime==1.32.0
+
+flask==3.1.3
+flask-cors==6.0.5
+google-genai==3.12.0
+python-dotenv==1.2.4
+
+# Retrieval
+chromadb==1.5.9
+langchain-core==1.9.5
+langchain-community==0.4.2
+langchain-chroma==1.2.0
+langchain-classic==1.1.0
+rank_bm25==0.2.2
+
+# chromadb ONNX embedder breaks on tokenizers 1.x
+tokenizers==0.23.3
+
+# Risk classifier and evaluation metrics
+scikit-learn==1.10.0
+
+# Corpus ingestion (data ingestion, run manually)
+pypdf==7.4.1
+python-docx==1.2.0
+langchain-text-splitters==1.2.0
+
+# Tests
+pytest==9.2.0
+
+# Linux deployment only (not run on Windows)
+gunicorn==27.0.1

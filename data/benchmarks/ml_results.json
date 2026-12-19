@@ -1,0 +1,454 @@
+{
+  "protocol": "GroupKFold by topic",
+  "dataset": {
+    "total_clauses": 24,
+    "loophole": 12,
+    "compliant": 12,
+    "distinct_topics": 10,
+    "topics": {
+      "APR/KFS disclosure": 2,
+      "Cooling-off period": 2,
+      "Credit line enhancement": 2,
+      "DLA/LSP disclosure": 2,
+      "Data sharing/consent": 2,
+      "Direct disbursal": 2,
+      "FLDG/DLG": 4,
+      "Grievance redressal": 2,
+      "LSP due diligence/governance": 2,
+      "penal charges": 4
+    },
+    "severity_distribution": {
+      "High": 4,
+      "Low": 1,
+      "Medium": 7,
+      "n/a": 12
+    },
+    "severity_source": "derived from a documented topic rule, not annotated",
+    "gold_evidence_pages": 36,
+    "distinct_gold_documents": 2
+  },
+  "cross_validation": {
+    "logistic_regression": {
+      "label": "true",
+      "description": "TF-IDF word 1-2 grams + logistic regression (the shipped model)",
+      "pooled": {
+        "accuracy": 0.625,
+        "precision": 0.6667,
+        "recall": 0.5,
+        "f1": 0.5714,
+        "roc_auc": 0.7361
+      },
+      "folds": [
+        {
+          "accuracy": 0.6667,
+          "precision": 0.6667,
+          "recall": 0.6667,
+          "f1": 0.6667,
+          "roc_auc": 0.8889
+        },
+        {
+          "accuracy": 0.6667,
+          "precision": 0.6667,
+          "recall": 0.6667,
+          "f1": 0.6667,
+          "roc_auc": 0.6667
+        },
+        {
+          "accuracy": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "roc_auc": 0.5
+        },
+        {
+          "accuracy": 0.75,
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "roc_auc": 1.0
+        },
+        {
+          "accuracy": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "roc_auc": 1.0
+        }
+      ],
+      "pooled_confusion_matrix": {
+        "labels": [
+          "compliant(0)",
+          "loophole(1)"
+        ],
+        "matrix": [
+          [
+            9,
+            3
+          ],
+          [
+            6,
+            6
+          ]
+        ]
+      }
+    },
+    "linear_svc": {
+      "label": "true",
+      "description": "TF-IDF word 1-2 grams + linear SVM",
+      "pooled": {
+        "accuracy": 0.625,
+        "precision": 0.6667,
+        "recall": 0.5,
+        "f1": 0.5714,
+        "roc_auc": 0.7222
+      },
+      "folds": [
+        {
+          "accuracy": 0.6667,
+          "precision": 0.6667,
+          "recall": 0.6667,
+          "f1": 0.6667,
+          "roc_auc": 0.8889
+        },
+        {
+          "accuracy": 0.6667,
+          "precision": 0.6667,
+          "recall": 0.6667,
+          "f1": 0.6667,
+          "roc_auc": 0.6667
+        },
+        {
+          "accuracy": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "roc_auc": 0.5
+        },
+        {
+          "accuracy": 0.75,
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "roc_auc": 1.0
+        },
+        {
+          "accuracy": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "roc_auc": 1.0
+        }
+      ],
+      "pooled_confusion_matrix": {
+        "labels": [
+          "compliant(0)",
+          "loophole(1)"
+        ],
+        "matrix": [
+          [
+            9,
+            3
+          ],
+          [
+            6,
+            6
+          ]
+        ]
+      }
+    },
+    "logistic_regression_char": {
+      "label": "true",
+      "description": "TF-IDF character 3-5 grams + logistic regression",
+      "pooled": {
+        "accuracy": 0.75,
+        "precision": 0.75,
+        "recall": 0.75,
+        "f1": 0.75,
+        "roc_auc": 0.7986
+      },
+      "folds": [
+        {
+          "accuracy": 0.6667,
+          "precision": 0.6667,
+          "recall": 0.6667,
+          "f1": 0.6667,
+          "roc_auc": 0.7778
+        },
+        {
+          "accuracy": 0.8333,
+          "precision": 1.0,
+          "recall": 0.6667,
+          "f1": 0.8,
+          "roc_auc": 0.8889
+        },
+        {
+          "accuracy": 0.75,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6667,
+          "roc_auc": 0.75
+        },
+        {
+          "accuracy": 0.75,
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "roc_auc": 0.75
+        },
+        {
+          "accuracy": 0.75,
+          "precision": 0.6667,
+          "recall": 1.0,
+          "f1": 0.8,
+          "roc_auc": 1.0
+        }
+      ],
+      "pooled_confusion_matrix": {
+        "labels": [
+          "compliant(0)",
+          "loophole(1)"
+        ],
+        "matrix": [
+          [
+            9,
+            3
+          ],
+          [
+            3,
+            9
+          ]
+        ]
+      }
+    }
+  },
+  "shuffled_label_control": {
+    "logistic_regression": {
+      "accuracy": 0.3333,
+      "precision": 0.3,
+      "recall": 0.25,
+      "f1": 0.2727,
+      "roc_auc": 0.2431
+    },
+    "linear_svc": {
+      "accuracy": 0.3333,
+      "precision": 0.3,
+      "recall": 0.25,
+      "f1": 0.2727,
+      "roc_auc": 0.2292
+    },
+    "logistic_regression_char": {
+      "accuracy": 0.2917,
+      "precision": 0.2222,
+      "recall": 0.1667,
+      "f1": 0.1905,
+      "roc_auc": 0.2361
+    }
+  },
+  "held_out_test_split": {
+    "train_size": 16,
+    "test_size": 3,
+    "logistic_regression": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0,
+      "confusion_matrix": {
+        "labels": [
+          "compliant(0)",
+          "loophole(1)"
+        ],
+        "matrix": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    },
+    "linear_svc": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0,
+      "confusion_matrix": {
+        "labels": [
+          "compliant(0)",
+          "loophole(1)"
+        ],
+        "matrix": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    },
+    "logistic_regression_char": {
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0,
+      "confusion_matrix": {
+        "labels": [
+          "compliant(0)",
+          "loophole(1)"
+        ],
+        "matrix": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            2
+          ]
+        ]
+      }
+    }
+  },
+  "gate_behaviour": {
+    "mode": "advisory",
+    "note": "Triage score shown for information; it never skips a clause."
+  },
+  "explainability": {
+    "pushes_towards_loophole": [
+      {
+        "feature": "risk",
+        "weight": 0.1529
+      },
+      {
+        "feature": "customer",
+        "weight": 0.1489
+      },
+      {
+        "feature": "borrowers",
+        "weight": 0.1448
+      },
+      {
+        "feature": "net",
+        "weight": 0.1259
+      },
+      {
+        "feature": "individual",
+        "weight": 0.1254
+      },
+      {
+        "feature": "risk profile",
+        "weight": 0.1203
+      },
+      {
+        "feature": "profile",
+        "weight": 0.1203
+      },
+      {
+        "feature": "higher",
+        "weight": 0.116
+      },
+      {
+        "feature": "addition",
+        "weight": 0.1134
+      },
+      {
+        "feature": "practices",
+        "weight": 0.1118
+      },
+      {
+        "feature": "partner",
+        "weight": 0.1115
+      },
+      {
+        "feature": "complaints",
+        "weight": 0.1087
+      }
+    ],
+    "pushes_towards_compliant": [
+      {
+        "feature": "disclosed",
+        "weight": -0.1825
+      },
+      {
+        "feature": "upfront",
+        "weight": -0.1464
+      },
+      {
+        "feature": "does",
+        "weight": -0.1453
+      },
+      {
+        "feature": "penal charge",
+        "weight": -0.1434
+      },
+      {
+        "feature": "lsp",
+        "weight": -0.142
+      },
+      {
+        "feature": "penal",
+        "weight": -0.1358
+      },
+      {
+        "feature": "website",
+        "weight": -0.1343
+      },
+      {
+        "feature": "total",
+        "weight": -0.1224
+      },
+      {
+        "feature": "disbursal",
+        "weight": -0.1194
+      },
+      {
+        "feature": "fact",
+        "weight": -0.1158
+      },
+      {
+        "feature": "fact statement",
+        "weight": -0.1158
+      },
+      {
+        "feature": "key",
+        "weight": -0.1158
+      }
+    ]
+  },
+  "shipped_model": {
+    "name": "logistic_regression",
+    "description": "TF-IDF word 1-2 grams + logistic regression (the shipped model)",
+    "trained_on": 24,
+    "pooled": {
+      "accuracy": 0.625,
+      "precision": 0.6667,
+      "recall": 0.5,
+      "f1": 0.5714,
+      "roc_auc": 0.7361
+    },
+    "roc_auc_ci95": {
+      "lower": 0.4929,
+      "upper": 0.9357
+    },
+    "real_roc_auc": 0.7361,
+    "shuffled_roc_auc_p95": 0.6806,
+    "permutation_p_value": 0.021,
+    "permutation_runs": 1000,
+    "permutation_seed": 42
+  },
+  "caveats": [
+    "The risk model is advisory only: it never skips a clause.",
+    "Scores are pooled out-of-fold with GroupKFold grouped by topic, so twin clauses never span a train/test split.",
+    "With 24 clauses the interval is wide and the p-value is borderline; the model is advisory only.",
+    "The held-out test split is 3 clauses and is reported only for completeness.",
+    "Severity in the dataset summary is derived from a documented topic rule, not annotated."
+  ]
+}

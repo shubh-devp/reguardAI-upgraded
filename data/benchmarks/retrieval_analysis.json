@@ -1,0 +1,26 @@
+{
+  "hit@4": {
+    "both": 17,
+    "only_bm25": 0,
+    "only_dense": 5,
+    "neither": 2,
+    "only_bm25_hybrid": 0,
+    "only_dense_hybrid": 4,
+    "hybrid_misses": [
+      "C002",
+      "C013",
+      "C015"
+    ]
+  },
+  "hit@8": {
+    "both": 20,
+    "only_bm25": 0,
+    "only_dense": 3,
+    "neither": 1,
+    "only_bm25_hybrid": 0,
+    "only_dense_hybrid": 3,
+    "hybrid_misses": [
+      "C002"
+    ]
+  }
+}
