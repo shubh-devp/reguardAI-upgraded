@@ -204,7 +204,10 @@ def pipeline_fingerprint(folder=AGENTS_DIR):
     for name in sorted(os.listdir(folder)):
         if name.endswith(".py"):
             with open(os.path.join(folder, name), "rb") as handle:
-                digest.update(handle.read())
+                # git checks these out as CRLF on Windows and LF elsewhere, so the
+                # raw bytes would give a Windows and a Linux machine different
+                # hashes for the same code.
+                digest.update(handle.read().replace(b"\r\n", b"\n"))
     return digest.hexdigest()
 
 

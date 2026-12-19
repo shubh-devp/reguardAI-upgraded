@@ -29,6 +29,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from src.retrieval.health import RetrieverUnavailable
 from src.database.sql_manager import (
+    init_db,
     insert_audit_run,
     list_audit_runs,
     get_audit_run,
@@ -44,6 +45,14 @@ for logger_name in ("reguard", "src", "werkzeug"):
     logging.getLogger(logger_name).setLevel(logging.INFO)
 
 logger = logging.getLogger("reguard.api")
+
+# build the tables once at startup. before this, init_db() only ran the first
+# time the orchestrator was created, so on a fresh deploy GET /api/audits failed
+# with "no such table: audit_runs" until one audit had been run.
+try:
+    init_db()
+except Exception:
+    logger.exception("Could not initialise the audit database")
 
 app = Flask(__name__)
 
@@ -352,6 +361,17 @@ def run_audit():
     if error:
         logger.warning("Rejected audit request %s: %s", request_id, error)
         return error_response("invalid_request", error, 400, request_id)
+
+    # No key means every model call would fail, so say so up front instead of
+    # burning one of the day's audits on a request that cannot work.
+    if not os.environ.get("GEMINI_API_KEY"):
+        logger.warning("Audit refused: GEMINI_API_KEY is not set (request %s)", request_id)
+        return error_response(
+            "not_configured",
+            "The server has no Gemini API key configured.",
+            503,
+            request_id,
+        )
 
     # Counted only now, so an invalid request never uses up the day's budget.
     within_daily, _daily_remaining = daily_cap()

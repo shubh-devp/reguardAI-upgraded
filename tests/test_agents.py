@@ -207,7 +207,10 @@ def test_nothing_measured_is_not_the_same_as_nothing_vulnerable():
 
 
 def test_remediation_with_no_attacks_is_not_measured_rather_than_passed():
-    report = ReTestAgent().evaluate_patch("original", "patched", attacks=[])
+    # built without an auditor: the real one opens the shared Chroma index, which
+    # the test run must not touch.
+    agent = ReTestAgent.__new__(ReTestAgent)
+    report = agent.evaluate_patch("original", "patched", attacks=[])
 
     assert report["verdict"] == "not_measured"
     assert report["retest_passed"] is False

@@ -6,6 +6,7 @@ calls. Validation happens before the orchestrator is touched, so these stay fast
 and offline.
 """
 
+import importlib
 import sys
 
 import pytest
@@ -40,6 +41,13 @@ def clear_limiter_state():
     yield
     api._rate_windows.clear()
     api._daily_counts.clear()
+
+
+@pytest.fixture(autouse=True)
+def fake_api_key(monkeypatch):
+    """The pipeline is stubbed below, so any key will do. The missing-key test
+    deletes it again to exercise the not-configured path."""
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
 
 
 def test_health_is_ok(client):
@@ -242,6 +250,28 @@ def test_invalid_requests_do_not_use_up_the_daily_allowance(client, monkeypatch)
 
     assert client.post("/api/audit", json={"clause_text": "too short"}).status_code == 400
     assert client.post("/api/audit", json={"clause_text": "The loan is disbursed immediately."}).status_code == 200
+
+
+def test_a_missing_api_key_is_refused_before_any_pipeline_work(client, monkeypatch):
+    """With no key every model call fails, so the request is answered up front."""
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+
+    def must_not_run():
+        raise AssertionError("the pipeline must not start without an API key")
+
+    monkeypatch.setattr(api, "get_orchestrator", must_not_run)
+
+    response = client.post("/api/audit", json={"clause_text": "The loan is disbursed immediately."})
+
+    assert response.status_code == 503
+    assert response.get_json()["code"] == "not_configured"
+    assert response.get_json()["error"] == "The server has no Gemini API key configured."
+
+
+def test_request_validation_still_runs_before_the_api_key_check(client, monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+
+    assert client.post("/api/audit", json={}).status_code == 400
 
 
 def test_the_per_minute_limit_is_configurable(monkeypatch):
@@ -476,5 +506,26 @@ def test_another_session_gets_a_404_over_http(client, temp_db):
     response = client.get(f"/api/audits/{run_id}", headers={"X-Session-Id": SESSION_B})
 
     assert response.status_code == 404
+
+
+def test_history_works_on_a_brand_new_database(tmp_path, monkeypatch):
+    """A fresh deployment has no audit_runs table until the app starts.
+
+    init_db() used to run only when the orchestrator was first created, so the
+    history routes answered with a 500 until one audit had been run. Reloading
+    the app module simulates that cold start against an empty file.
+    """
+    monkeypatch.setattr(sql_manager, "DB_PATH", str(tmp_path / "brand_new.db"))
+    importlib.reload(api)
+    client = api.app.test_client()
+
+    headers = {"X-Session-Id": SESSION_A}
+    listed = client.get("/api/audits", headers=headers)
+
+    assert listed.status_code == 200
+    assert listed.get_json() == {"runs": []}
+    assert client.get("/api/audits/1", headers=headers).status_code == 404
+    assert client.delete("/api/audits/1", headers=headers).status_code == 404
+
 
 

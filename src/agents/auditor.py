@@ -195,7 +195,7 @@ class RegulatoryAuditor:
 
         try:
             results = self.retriever.invoke(query[:QUERY_CHARS])
-        except Exception as error:
+        except Exception:
             logger.exception("RAG retrieval failed in the auditor")
             return []
 

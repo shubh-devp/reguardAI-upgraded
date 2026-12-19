@@ -3,7 +3,10 @@
 detect_fn is a fake here, so nothing reaches Gemini and no cache file is written.
 """
 
+import pytest
+
 from src.evaluation import evaluate_pipeline as pipeline
+from src.evaluation import results_summary
 from src.evaluation import retrieval_analysis
 
 
@@ -236,6 +239,19 @@ def test_summarise_reports_per_split_counts_and_a_fingerprint():
     assert results["caveat"].startswith("The retrieval benchmark queries with clause text only")
 
 
+def test_pipeline_fingerprint_ignores_line_endings(tmp_path):
+    """The agent files come back as CRLF on Windows and LF on Linux, so hashing
+    the raw bytes would make the fingerprint platform-specific."""
+    lf = tmp_path / "lf"
+    crlf = tmp_path / "crlf"
+    lf.mkdir()
+    crlf.mkdir()
+    (lf / "agent.py").write_bytes(b"x = 1\ny = 2\n")
+    (crlf / "agent.py").write_bytes(b"x = 1\r\ny = 2\r\n")
+
+    assert pipeline.pipeline_fingerprint(str(lf)) == pipeline.pipeline_fingerprint(str(crlf))
+
+
 def test_resume_skips_clauses_already_in_the_cache(monkeypatch):
     monkeypatch.setattr(pipeline, "save_cache", lambda cache: None)
     calls = {"n": 0}
@@ -356,3 +372,102 @@ def test_retrieval_analysis_compares_bm25_and_dense_at_hit8():
     assert entry["neither"] == 2
     assert entry["only_bm25_hybrid"] == 1
     assert entry["hybrid_misses"] == ["C2", "C4"]
+
+
+def tiny_shipped_model():
+    return {
+        "shipped_model": {
+            "pooled": {"accuracy": 0.62, "f1": 0.57, "roc_auc": 0.73},
+            "roc_auc_ci95": {"lower": 0.49, "upper": 0.93},
+            "shuffled_roc_auc_p95": 0.68,
+            "permutation_p_value": 0.02,
+            "permutation_runs": 1000,
+        }
+    }
+
+
+def tiny_pipeline_results():
+    return {
+        "answered": 19,
+        "precision": 0.86,
+        "recall": 0.67,
+        "f1": 0.75,
+        "abstain_rate": 0.21,
+        "strict_accuracy": 0.62,
+        "intervals": {
+            "precision": {"lower": 0.48, "upper": 0.97},
+            "recall": {"lower": 0.35, "upper": 0.88},
+            "strict_accuracy": {"lower": 0.43, "upper": 0.79},
+        },
+        "confusion_matrix": {"tp": 6, "fp": 1, "fn": 3, "tn": 9},
+        "failures": {"verifier_rejected": 3, "red_team_missed": 3},
+        "retrieval_gold": {"current_top4": {"window": 4, "clauses": 12, "share": 0.5}},
+        "meta": {"model": "m", "run_date": "d", "total_llm_calls": 120, "clauses": 24,
+                 "pipeline_fingerprint": "abc"},
+    }
+
+
+def test_results_summary_retrieval_table_reads_the_scores():
+    retrieval = {
+        "clauses_scored": 24,
+        "strategies": {
+            "bm25": {"macro": {"recall@4": 0.1, "recall@8": 0.2, "hit@1": 0.3, "mrr": 0.4, "ndcg@8": 0.5}},
+            "dense": {"macro": {"recall@4": 0.6, "recall@8": 0.7, "hit@1": 0.8, "mrr": 0.9, "ndcg@8": 0.11}},
+            "hybrid": {"macro": {"recall@4": 0.12, "recall@8": 0.22, "hit@1": 0.32, "mrr": 0.42, "ndcg@8": 0.52}},
+        },
+    }
+
+    table = results_summary.retrieval_table(retrieval)
+
+    assert "24 clauses" in table
+    assert "| bm25 | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 |" in table
+    assert "| dense | 0.6 | 0.7 | 0.8 | 0.9 | 0.11 |" in table
+    assert "| hybrid | 0.12 | 0.22 | 0.32 | 0.42 | 0.52 |" in table
+
+
+def test_results_summary_risk_table_reads_the_shipped_model():
+    table = results_summary.risk_table(tiny_shipped_model())
+
+    assert "| accuracy | 0.62 |" in table
+    assert "| roc_auc 95% CI | 0.49 to 0.93 |" in table
+    assert "| permutation runs | 1000 |" in table
+
+
+def test_results_summary_pipeline_table_reads_the_run():
+    table = results_summary.pipeline_table(tiny_pipeline_results())
+
+    assert "| precision | 0.86 [0.48, 0.97] |" in table
+    assert "| recall | 0.67 [0.35, 0.88] |" in table
+    assert "| strict_accuracy | 0.62 [0.43, 0.79] |" in table
+    assert "| confusion matrix | tp 6, fp 1, fn 3, tn 9 |" in table
+    assert "| failures | verifier_rejected 3, red_team_missed 3 |" in table
+    assert "| retrieval gold in top 4 | 0.5 (12 clauses) |" in table
+    assert "| total llm calls | 120 |" in table
+
+
+def test_results_summary_note_names_the_clause_count():
+    note = results_summary.closing_note(tiny_pipeline_results())
+
+    assert note == "Small benchmark (24 clauses), single run; intervals are wide."
+
+
+def test_results_summary_flags_a_stale_fingerprint():
+    results = tiny_pipeline_results()
+
+    assert "WARNING" in results_summary.fingerprint_line(results, "different")
+    assert "WARNING" not in results_summary.fingerprint_line(results, "abc")
+
+
+def test_results_summary_fills_the_readme_markers():
+    text = "intro\n<!-- RESULTS:START -->\nold\n<!-- RESULTS:END -->\nend\n"
+
+    updated = results_summary.replace_between_markers(text, "NEW")
+
+    assert "NEW" in updated
+    assert "old" not in updated
+    assert updated.startswith("intro")
+
+
+def test_results_summary_errors_when_the_markers_are_missing():
+    with pytest.raises(ValueError):
+        results_summary.replace_between_markers("no markers in here", "NEW")
